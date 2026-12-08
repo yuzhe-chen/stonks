@@ -1,3 +1,4 @@
+import { relaySend } from './ladder.js';
 // Stonks. No build step, no dependencies. Data comes from the data branch of the repo (see scripts/tick.mjs).
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const REPO = 'yuzhe-chen/stonks';
@@ -182,8 +183,10 @@ function maybeNotify() {
 function updateTitle() { const r = ret(), l = ladder(r); document.title = `${l[0].toUpperCase()} ${pct(r)} | Stonks`; }
 
 /* ---------- accounts, cloud save and the leaderboard (a small Apps Script backend) ---------- */
+// a network that blocks script.google.com (school): the same request goes through the relay ladder (ladder.js, relay kind 's')
 async function api(body) {
-  try { const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(body) }); return await r.json(); }
+  const text = JSON.stringify(body);
+  try { return await relaySend('s', text, async () => { const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: text }); return await r.json(); }); }
   catch (e) { return { error: 'net' }; }
 }
 const SYNC_KEYS = ['cash', 'dep', 'pos', 'tendies', 'claimed', 'brrr', 'badges', 'read', 'tips', 'sells', 'peak', 'fines', 'opts', 'optLog', 'jailUntil', 'donated', 'lawyers', 'lists', 'sorts', 'friends', 'fast', 'manip', 'earned', 'manipNext'];
